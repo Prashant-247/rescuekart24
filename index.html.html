@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RescueKart — Save Food. Save Money. Save the Planet.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --green-dark:   #0d3b1e;
+      --green-mid:    #1a6b38;
+      --green-light:  #2ecc71;
+      --green-pale:   #d4f5e1;
+      --amber:        #f59e0b;
+      --amber-light:  #fef3c7;
+      --cream:        #fafaf5;
+      --text:         #111810;
+      --muted:        #6b7b6e;
+      --white:        #ffffff;
+      --border:       #d8ead0;
+      --card-shadow:  0 4px 24px rgba(13,59,30,0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6vw;
+      height: 68px;
+      background: rgba(250,250,245,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 2px 20px rgba(13,59,30,0.08); }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 900;
+      color: var(--green-dark); text-decoration: none;
+    }
+    .nav-logo .leaf { font-size: 1.6rem; }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: .9rem; font-weight: 500; color: var(--muted);
+      text-decoration: none; letter-spacing: .02em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--green-mid); }
+
+    .nav-cta {
+      background: var(--green-mid); color: var(--white);
+      border: none; padding: .55rem 1.4rem;
+      border-radius: 50px; font-size: .85rem; font-weight: 600;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid; place-items: center;
+      background: linear-gradient(155deg, var(--green-dark) 0%, #0b4a24 55%, #14613a 100%);
+      position: relative; overflow: hidden;
+      padding-top: 68px;
+    }
+
+    .hero-bg-circles {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .hero-bg-circles span {
+      position: absolute; border-radius: 50%;
+      background: rgba(46,204,113,.06);
+    }
+    .hero-bg-circles span:nth-child(1) { width: 600px; height: 600px; top: -200px; right: -150px; }
+    .hero-bg-circles span:nth-child(2) { width: 400px; height: 400px; bottom: -100px; left: -80px; }
+    .hero-bg-circles span:nth-child(3) { width: 200px; height: 200px; top: 40%; left: 20%; background: rgba(245,158,11,.05); }
+
+    .hero-inner {
+      text-align: center; padding: 4rem 6vw; max-width: 860px;
+      animation: fadeUp .9s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(46,204,113,.15); border: 1px solid rgba(46,204,113,.3);
+      color: var(--green-pale); border-radius: 50px;
+      padding: .35rem 1rem; font-size: .8rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: 1.8rem;
+      animation: fadeUp .9s .1s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900; line-height: 1.05;
+      color: var(--white);
+      animation: fadeUp .9s .2s cubic-bezier(.22,1,.36,1) both;
+    }
+    .hero-title em { color: var(--green-light); font-style: normal; }
+
+    .hero-sub {
+      margin-top: 1.4rem;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: rgba(255,255,255,.7); font-weight: 300; line-height: 1.7;
+      max-width: 600px; margin-left: auto; margin-right: auto;
+      animation: fadeUp .9s .3s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-btns {
+      margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp .9s .4s cubic-bezier(.22,1,.36,1) both;
+    }
+    .btn-primary {
+      background: var(--green-light); color: var(--green-dark);
+      border: none; padding: .85rem 2.2rem; border-radius: 50px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: transform .15s, box-shadow .2s;
+      box-shadow: 0 6px 24px rgba(46,204,113,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(46,204,113,.45); }
+
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 1.5px solid rgba(255,255,255,.4); padding: .85rem 2.2rem;
+      border-radius: 50px; font-size: 1rem; font-weight: 600;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,.08); }
+
+    .hero-stats {
+      margin-top: 4rem;
+      display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp .9s .5s cubic-bezier(.22,1,.36,1) both;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .num {
+      font-family: 'Space Mono', monospace;
+      font-size: 2.2rem; font-weight: 700; color: var(--green-light);
+    }
+    .hero-stat .lbl { font-size: .8rem; color: rgba(255,255,255,.55); letter-spacing: .05em; margin-top: .25rem; }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 6rem 6vw; }
+    .section-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--green-mid); font-weight: 700;
+      display: inline-block; margin-bottom: .8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 900;
+      line-height: 1.15; color: var(--green-dark);
+    }
+    .section-sub {
+      margin-top: .9rem; font-size: 1.05rem; color: var(--muted);
+      line-height: 1.75; max-width: 580px;
+    }
+
+    /* ── PROBLEM ── */
+    #problem { background: var(--white); }
+    .problem-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+      align-items: center; margin-top: 3.5rem;
+    }
+    .problem-visual {
+      position: relative;
+    }
+    .problem-card {
+      background: var(--cream); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem; margin-bottom: 1rem;
+      display: flex; align-items: flex-start; gap: 1.2rem;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .problem-card:hover { transform: translateX(6px); box-shadow: var(--card-shadow); }
+    .problem-card .icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .problem-card .icon.red { background: #fff0f0; }
+    .problem-card .icon.amber { background: var(--amber-light); }
+    .problem-card h4 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .3rem; }
+    .problem-card p { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+    .vs-badge {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: var(--green-dark); color: var(--white);
+      width: 52px; height: 52px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-family: 'Space Mono', monospace; font-size: .85rem; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(13,59,30,.3); z-index: 2;
+    }
+
+    .problem-quote {
+      background: linear-gradient(135deg, var(--green-dark), #0b4a24);
+      color: var(--white); border-radius: 24px; padding: 2.5rem;
+    }
+    .problem-quote blockquote {
+      font-family: 'Playfair Display', serif; font-size: 1.4rem;
+      line-height: 1.55; margin-bottom: 1rem;
+    }
+    .problem-quote cite { font-size: .85rem; color: rgba(255,255,255,.6); font-style: normal; }
+
+    /* ── HOW IT WORKS ── */
+    #how { background: var(--cream); }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3.5rem;
+    }
+    .step-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      transition: transform .3s, box-shadow .3s;
+      position: relative; overflow: hidden;
+    }
+    .step-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s ease;
+    }
+    .step-card:hover::before { transform: scaleX(1); }
+    .step-card:hover { transform: translateY(-6px); box-shadow: var(--card-shadow); }
+
+    .step-num {
+      font-family: 'Space Mono', monospace; font-size: .7rem;
+      color: var(--green-mid); font-weight: 700; letter-spacing: .1em;
+      margin-bottom: .9rem;
+    }
+    .step-icon { font-size: 2.2rem; margin-bottom: .8rem; }
+    .step-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--green-dark); margin-bottom: .6rem; }
+    .step-card p { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── VALUES ── */
+    #values {
+      background: var(--green-dark);
+      color: var(--white);
+    }
+    #values .section-title { color: var(--white); }
+    #values .section-sub { color: rgba(255,255,255,.6); }
+    .values-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .value-card {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px; padding: 2rem;
+      transition: background .3s, transform .3s;
+    }
+    .value-card:hover { background: rgba(46,204,113,.12); transform: translateY(-4px); }
+    .value-card .val-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .value-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--green-light); margin-bottom: .6rem; }
+    .value-card p { font-size: .9rem; color: rgba(255,255,255,.65); line-height: 1.7; }
+
+    /* ── BUSINESS MODEL ── */
+    #business { background: var(--white); }
+    .biz-layout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+      align-items: center; margin-top: 3.5rem;
+    }
+    .revenue-cards { display: flex; flex-direction: column; gap: 1.2rem; }
+    .rev-card {
+      border: 1px solid var(--border); border-radius: 16px; padding: 1.6rem;
+      display: flex; align-items: center; gap: 1.2rem;
+      transition: border-color .25s, transform .25s;
+    }
+    .rev-card:hover { border-color: var(--green-mid); transform: translateX(4px); }
+    .rev-card .rev-icon {
+      width: 50px; height: 50px; background: var(--green-pale);
+      border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .rev-card h4 { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: .3rem; }
+    .rev-card p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+    .biz-visual {
+      background: linear-gradient(145deg, var(--green-pale), #c8f0d8);
+      border-radius: 28px; padding: 2.5rem; text-align: center;
+    }
+    .biz-visual .big-num {
+      font-family: 'Playfair Display', serif; font-size: 4.5rem;
+      font-weight: 900; color: var(--green-dark); line-height: 1;
+    }
+    .biz-visual .big-lbl { font-size: .9rem; color: var(--muted); margin-top: .4rem; font-weight: 500; }
+    .biz-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+    .biz-stats { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+    .biz-stat h5 {
+      font-family: 'Space Mono', monospace; font-size: 1.5rem;
+      color: var(--green-mid); font-weight: 700;
+    }
+    .biz-stat p { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ── TEAM ── */
+    #team { background: var(--cream); }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .team-card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 20px; padding: 1.8rem 1.2rem; text-align: center;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .team-card:hover { transform: translateY(-8px); box-shadow: var(--card-shadow); }
+    .team-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-light));
+      display: grid; place-items: center; font-size: 1.5rem;
+      margin: 0 auto 1rem; color: var(--white); font-weight: 700;
+      font-family: 'Playfair Display', serif;
+    }
+    .team-card h4 { font-size: .9rem; font-weight: 700; color: var(--text); margin-bottom: .3rem; }
+    .team-card .role {
+      font-size: .78rem; color: var(--green-mid); font-weight: 600;
+      background: var(--green-pale); border-radius: 50px;
+      padding: .25rem .75rem; display: inline-block; margin-bottom: .6rem;
+    }
+    .team-card p { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── APP DEMO ── */
+    #app { background: var(--white); }
+    .app-layout {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+      align-items: center; margin-top: 3.5rem;
+    }
+    .app-features { display: flex; flex-direction: column; gap: 1.4rem; }
+    .app-feat {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      padding: 1.2rem; border-radius: 16px;
+      transition: background .25s;
+    }
+    .app-feat:hover { background: var(--green-pale); }
+    .app-feat .feat-dot {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--green-pale); display: grid; place-items: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .app-feat h4 { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: .3rem; }
+    .app-feat p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+
+    .phone-mockup {
+      background: var(--green-dark); border-radius: 40px;
+      padding: 2rem 1.5rem; max-width: 280px; margin: 0 auto;
+      box-shadow: 0 24px 60px rgba(13,59,30,.25);
+    }
+    .phone-notch {
+      width: 80px; height: 22px; background: rgba(255,255,255,.12);
+      border-radius: 50px; margin: 0 auto 1.5rem;
+    }
+    .phone-screen { background: var(--cream); border-radius: 24px; padding: 1.2rem; }
+    .phone-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem;
+    }
+    .phone-header .app-name {
+      font-size: .85rem; font-weight: 700; color: var(--green-dark);
+    }
+    .phone-header .cart-icon { font-size: 1.1rem; }
+    .search-bar {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 50px; padding: .5rem 1rem;
+      font-size: .75rem; color: var(--muted); margin-bottom: 1rem;
+    }
+    .food-cards-mini { display: flex; flex-direction: column; gap: .7rem; }
+    .food-mini {
+      background: var(--white); border-radius: 14px; padding: .8rem;
+      display: flex; gap: .7rem; align-items: center;
+      border: 1px solid var(--border);
+    }
+    .food-mini .emoji { font-size: 1.5rem; }
+    .food-mini .food-info .name { font-size: .75rem; font-weight: 700; color: var(--text); }
+    .food-mini .food-info .price-row { display: flex; gap: .5rem; align-items: center; margin-top: .2rem; }
+    .food-mini .price-old { font-size: .68rem; color: #ccc; text-decoration: line-through; }
+    .food-mini .price-new { font-size: .8rem; font-weight: 700; color: var(--green-mid); }
+    .food-mini .discount-badge {
+      background: #fff0f0; color: #e53935; border-radius: 4px;
+      font-size: .65rem; font-weight: 700; padding: .1rem .4rem; margin-left: auto;
+    }
+
+    /* ── CTA ── */
+    #cta {
+      background: linear-gradient(135deg, var(--green-dark) 0%, #0b4a24 100%);
+      color: var(--white); text-align: center;
+      padding: 7rem 6vw;
+    }
+    #cta .section-title { color: var(--white); }
+    #cta .section-sub { color: rgba(255,255,255,.65); margin: 0 auto; margin-top: .9rem; }
+    .cta-form {
+      margin-top: 3rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    }
+    .cta-input {
+      padding: .85rem 1.5rem; border-radius: 50px; border: 1.5px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.1); color: var(--white);
+      font-size: .95rem; font-family: 'DM Sans', sans-serif;
+      width: 280px; outline: none;
+      transition: border-color .2s;
+    }
+    .cta-input::placeholder { color: rgba(255,255,255,.45); }
+    .cta-input:focus { border-color: var(--green-light); }
+    .cta-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+    .cta-tag-row {
+      margin-top: 2rem; display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    }
+    .cta-tag { font-size: .85rem; color: rgba(255,255,255,.55); display: flex; align-items: center; gap: .4rem; }
+    .cta-tag span { color: var(--green-light); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--green-dark); color: rgba(255,255,255,.5);
+      padding: 3rem 6vw; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    footer .logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 900; color: var(--white); }
+    footer p { font-size: .82rem; }
+    footer .tagline { color: var(--green-light); font-weight: 500; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .problem-grid, .biz-layout, .app-layout { grid-template-columns: 1fr; }
+      .steps-grid, .values-grid { grid-template-columns: 1fr 1fr; }
+      .team-grid { grid-template-columns: repeat(3, 1fr); }
+      .vs-badge { display: none; }
+    }
+    @media (max-width: 600px) {
+      .steps-grid, .values-grid, .team-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero-stats { gap: 1.5rem; }
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">
+      <span class="leaf">🌿</span> RescueKart
+    </a>
+    <ul class="nav-links">
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#values">Mission</a></li>
+      <li><a href="#business">Business</a></li>
+      <li><a href="#team">Team</a></li>
+    </ul>
+    <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">
+      Join Waitlist
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-circles">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-badge">🌱 Food-Tech Startup Concept</div>
+      <h1 class="hero-title">
+        Rescue Food.<br>
+        <em>Save Money.</em><br>
+        Heal the Planet.
+      </h1>
+      <p class="hero-sub">
+        RescueKart connects restaurants and stores with customers to sell near-expiry food at heavily discounted prices — reducing waste, fighting hunger, one meal at a time.
+      </p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+        <button class="btn-outline" onclick="document.getElementById('business').scrollIntoView({behavior:'smooth'})">Our Business Model</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num">40%</div>
+          <div class="lbl">India's food wasted annually</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">₹92K Cr</div>
+          <div class="lbl">annual food loss in India</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">70%</div>
+          <div class="lbl">avg discount on rescued food</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="reveal">
+      <span class="section-tag">The Problem</span>
+      <h2 class="section-title">A Tale of Two Sides</h2>
+      <p class="section-sub">Every day, perfectly good food is thrown away while millions go hungry. RescueKart exists to close this gap.</p>
+    </div>
+    <div class="problem-grid reveal reveal-delay-1">
+      <div class="problem-visual">
+        <div class="problem-card">
+          <div class="icon red">🗑️</div>
+          <div>
+            <h4>Massive Food Wastage</h4>
+            <p>Restaurants, supermarkets, and grocery stores discard tonnes of food daily simply because it's approaching its expiry date — even when it's still completely safe to consume.</p>
+          </div>
+        </div>
+        <div style="height:4rem"></div>
+        <div class="problem-card">
+          <div class="icon amber">😔</div>
+          <div>
+            <h4>Hunger and Unaffordability</h4>
+            <p>Millions of people in India cannot afford adequate meals. Budget-conscious families, students, and low-income households struggle with rising food prices every day.</p>
+          </div>
+        </div>
+        <div class="vs-badge">VS</div>
+      </div>
+      <div class="problem-quote reveal reveal-delay-2">
+        <blockquote>"On one side there is food wastage, on the other side there is hunger and need. We created RescueKart to stand in the middle."</blockquote>
+        <cite>— RescueKart Team</cite>
+        <hr style="border-color:rgba(255,255,255,.15);margin:1.5rem 0">
+        <div style="display:flex;gap:2rem;flex-wrap:wrap">
+          <div>
+            <div style="font-family:'Space Mono',monospace;font-size:1.6rem;color:#2ecc71;font-weight:700">68M+</div>
+            <div style="font-size:.8rem;color:rgba(255,255,255,.55);margin-top:.2rem">tonnes of food wasted in India/year</div>
+          </div>
+          <div>
+            <div style="font-family:'Space Mono',monospace;font-size:1.6rem;color:#2ecc71;font-weight:700">189M</div>
+            <div style="font-size:.8rem;color:rgba(255,255,255,.55);margin-top:.2rem">people undernourished in India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="reveal">
+      <span class="section-tag">How It Works</span>
+      <h2 class="section-title">Simple. Smart. Sustainable.</h2>
+      <p class="section-sub">Three straightforward steps connect food businesses to conscious consumers in real time.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal reveal-delay-1">
+        <div class="step-num">STEP 01</div>
+        <div class="step-icon">🏪</div>
+        <h3>Businesses List Food</h3>
+        <p>Restaurants, supermarkets, and grocery stores list their near-expiry food items on the RescueKart vendor portal with price, quantity, and expiry details. Quick and effortless.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-num">STEP 02</div>
+        <div class="step-icon">✅</div>
+        <h3>Safety Verification</h3>
+        <p>Our system validates that all listed food is still within its safe consumption window. Only verified items go live on the customer-facing app — food safety is non-negotiable.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <div class="step-num">STEP 03</div>
+        <div class="step-icon">🛒</div>
+        <h3>Customers Buy & Save</h3>
+        <p>Customers browse discounted food nearby, purchase through the app, and collect their order. They save up to 70% on quality food — and help reduce waste at the same time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section id="values">
+    <div class="reveal">
+      <span class="section-tag" style="color:var(--green-light)">Our Mission</span>
+      <h2 class="section-title">Built on Three Pillars</h2>
+      <p class="section-sub">Everything we do is guided by three core values that drive both our social impact and our business growth.</p>
+    </div>
+    <div class="values-grid">
+      <div class="value-card reveal reveal-delay-1">
+        <div class="val-icon">♻️</div>
+        <h3>Reduce Food Waste</h3>
+        <p>Every item sold through RescueKart is a meal saved from the landfill. We work directly with food businesses to rescue surplus inventory before it's discarded, cutting down environmental damage from food decomposition.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-2">
+        <div class="val-icon">💚</div>
+        <h3>Affordable Food Access</h3>
+        <p>Quality food shouldn't be a luxury. By offering verified near-expiry food at major discounts, we make nutritious meals accessible to budget-conscious families, students, and communities across India.</p>
+      </div>
+      <div class="value-card reveal reveal-delay-3">
+        <div class="val-icon">🌍</div>
+        <h3>Support Sustainability</h3>
+        <p>RescueKart is more than an app — it's a movement. By connecting people around rescued food, we build a culture of mindful consumption, lowering carbon footprints and supporting a circular food economy.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS MODEL -->
+  <section id="business">
+    <div class="reveal">
+      <span class="section-tag">Business Model</span>
+      <h2 class="section-title">Profitable and Purpose-Driven</h2>
+      <p class="section-sub">RescueKart is financially sustainable — generating revenue while creating real social and environmental impact.</p>
+    </div>
+    <div class="biz-layout">
+      <div class="revenue-cards reveal reveal-delay-1">
+        <div class="rev-card">
+          <div class="rev-icon">💸</div>
+          <div>
+            <h4>Commission on Sales</h4>
+            <p>We earn a small percentage commission on every transaction made through the app. Low enough to keep food prices discounted, yet sufficient to sustain and scale the platform.</p>
+          </div>
+        </div>
+        <div class="rev-card">
+          <div class="rev-icon">🤝</div>
+          <div>
+            <h4>Business Partnerships</h4>
+            <p>We partner with food businesses — restaurants, grocery chains, and cloud kitchens — who pay a monthly subscription fee for premium vendor features, analytics, and priority listing.</p>
+          </div>
+        </div>
+        <div class="rev-card">
+          <div class="rev-icon">📣</div>
+          <div>
+            <h4>Promoted Listings</h4>
+            <p>Businesses can pay to have their food items featured prominently in the app for faster sales during peak surplus periods — a win-win for vendors and hungry customers.</p>
+          </div>
+        </div>
+        <div class="rev-card">
+          <div class="rev-icon">🏢</div>
+          <div>
+            <h4>Corporate CSR Partnerships</h4>
+            <p>Partner with corporations looking to meet their CSR sustainability goals by funding food rescue operations in specific cities or regions.</p>
+          </div>
+        </div>
+      </div>
+      <div class="biz-visual reveal reveal-delay-2">
+        <div class="big-num">₹0</div>
+        <div class="big-lbl">Cost to list food for vendors (getting started)</div>
+        <hr class="biz-divider" />
+        <div class="biz-stats">
+          <div class="biz-stat">
+            <h5>5–8%</h5>
+            <p>Commission per sale</p>
+          </div>
+          <div class="biz-stat">
+            <h5>₹499/mo</h5>
+            <p>Premium vendor plan</p>
+          </div>
+          <div class="biz-stat">
+            <h5>70%</h5>
+            <p>Avg customer saving</p>
+          </div>
+        </div>
+        <hr class="biz-divider" />
+        <p style="font-size:.85rem;color:var(--muted);line-height:1.7;">
+          Our model creates value for all three stakeholders: <strong>vendors</strong> recover revenue from would-be waste, <strong>customers</strong> save money on quality food, and <strong>society</strong> benefits from reduced environmental waste.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP PREVIEW -->
+  <section id="app" style="background:var(--cream)">
+    <div class="reveal">
+      <span class="section-tag">The App</span>
+      <h2 class="section-title">Designed for Everyone</h2>
+      <p class="section-sub">Clean, fast, and intuitive. RescueKart works for first-time users and power shoppers alike.</p>
+    </div>
+    <div class="app-layout">
+      <div class="app-features reveal reveal-delay-1">
+        <div class="app-feat">
+          <div class="feat-dot">📍</div>
+          <div>
+            <h4>Hyper-Local Discovery</h4>
+            <p>Find near-expiry food deals from restaurants and stores within your neighbourhood — filter by cuisine, category, discount level, or pickup time.</p>
+          </div>
+        </div>
+        <div class="app-feat">
+          <div class="feat-dot">⏱️</div>
+          <div>
+            <h4>Real-Time Expiry Countdown</h4>
+            <p>Every listing shows a live countdown to expiry. Customers always know exactly how much time they have — complete transparency, zero surprises.</p>
+          </div>
+        </div>
+        <div class="app-feat">
+          <div class="feat-dot">🔒</div>
+          <div>
+            <h4>Food Safety Guarantee</h4>
+            <p>Our backend validation engine verifies every listing against safety standards. Only food that is still safe to eat makes it onto the platform.</p>
+          </div>
+        </div>
+        <div class="app-feat">
+          <div class="feat-dot">📦</div>
+          <div>
+            <h4>Pickup and Delivery</h4>
+            <p>Customers can opt for quick in-store pickup (zero delivery charge) or doorstep delivery depending on the vendor's capabilities.</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2" style="display:flex;justify-content:center">
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-header">
+              <span class="app-name">🌿 RescueKart</span>
+              <span class="cart-icon">🛒</span>
+            </div>
+            <div class="search-bar">🔍 Search food near you...</div>
+            <div style="font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.6rem;letter-spacing:.05em">TODAY'S DEALS NEARBY</div>
+            <div class="food-cards-mini">
+              <div class="food-mini">
+                <span class="emoji">🍱</span>
+                <div class="food-info">
+                  <div class="name">Biryani Combo</div>
+                  <div class="price-row">
+                    <span class="price-old">₹280</span>
+                    <span class="price-new">₹90</span>
+                  </div>
+                </div>
+                <div class="discount-badge">-68%</div>
+              </div>
+              <div class="food-mini">
+                <span class="emoji">🥛</span>
+                <div class="food-info">
+                  <div class="name">Yogurt Pack (500g)</div>
+                  <div class="price-row">
+                    <span class="price-old">₹85</span>
+                    <span class="price-new">₹30</span>
+                  </div>
+                </div>
+                <div class="discount-badge">-65%</div>
+              </div>
+              <div class="food-mini">
+                <span class="emoji">🍞</span>
+                <div class="food-info">
+                  <div class="name">Bakery Bread Loaf</div>
+                  <div class="price-row">
+                    <span class="price-old">₹60</span>
+                    <span class="price-new">₹18</span>
+                  </div>
+                </div>
+                <div class="discount-badge">-70%</div>
+              </div>
+              <div class="food-mini">
+                <span class="emoji">🍰</span>
+                <div class="food-info">
+                  <div class="name">Pastry Assortment</div>
+                  <div class="price-row">
+                    <span class="price-old">₹150</span>
+                    <span class="price-new">₹55</span>
+                  </div>
+                </div>
+                <div class="discount-badge">-63%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team" style="background:var(--white)">
+    <div class="reveal">
+      <span class="section-tag">The Team</span>
+      <h2 class="section-title">Five Minds, One Mission</h2>
+      <p class="section-sub">We are a team of five passionate students building RescueKart as part of our Innovation and Entrepreneurship project.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal reveal-delay-1">
+        <div class="team-avatar">L</div>
+        <h4>Member 1</h4>
+        <div class="role">Team Leader</div>
+        <p>Idea Generation & Strategic Research</p>
+      </div>
+      <div class="team-card reveal reveal-delay-2">
+        <div class="team-avatar">D</div>
+        <h4>Member 2</h4>
+        <div class="role">UI/UX Design</div>
+        <p>App Concept Design & User Experience</p>
+      </div>
+      <div class="team-card reveal reveal-delay-3">
+        <div class="team-avatar">M</div>
+        <h4>Member 3</h4>
+        <div class="role">Market Research</div>
+        <p>Competitive Analysis & Market Study</p>
+      </div>
+      <div class="team-card reveal reveal-delay-4">
+        <div class="team-avatar">B</div>
+        <h4>Member 4</h4>
+        <div class="role">Business</div>
+        <p>Revenue Model & Financial Planning</p>
+      </div>
+      <div class="team-card reveal reveal-delay-4">
+        <div class="team-avatar">P</div>
+        <h4>Member 5</h4>
+        <div class="role">Presenter</div>
+        <p>Presentation, Docs & Coordination</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="reveal">
+      <span class="section-tag" style="color:var(--green-light)">Get Involved</span>
+      <h2 class="section-title">Ready to Rescue Food?</h2>
+      <p class="section-sub">Join thousands of people who want to eat well, save money, and make a difference — all at once.</p>
+    </div>
+    <div class="cta-form reveal reveal-delay-1">
+      <input class="cta-input" type="email" placeholder="Enter your email address" />
+      <div></div>
+    </div>
+    <div class="cta-btns reveal reveal-delay-2">
+      <button class="btn-primary" onclick="alert('Thanks for joining the RescueKart waitlist! 🌿')">Join as Customer</button>
+      <button class="btn-outline" onclick="alert('Vendor registration coming soon! We will reach out. 🏪')">Register as Vendor</button>
+    </div>
+    <div class="cta-tag-row reveal reveal-delay-3">
+      <div class="cta-tag"><span>✓</span> Free to use for customers</div>
+      <div class="cta-tag"><span>✓</span> Safe & verified food only</div>
+      <div class="cta-tag"><span>✓</span> Local vendors near you</div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="logo">🌿 RescueKart</div>
+      <p style="margin-top:.4rem;font-size:.78rem">Innovation &amp; Entrepreneurship Project · 2024</p>
+    </div>
+    <p class="tagline">Save Food. Save Money. Save the Planet.</p>
+    <p style="font-size:.78rem">Built with 💚 by Team RescueKart</p>
+  </footer>
+
+  <script>
+    // Sticky nav shadow
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // Smooth nav links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
